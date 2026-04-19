@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: govguide-api
+    rootDir: server
+    env:
+      buildCommand: npm install
+      startCommand: npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: PORT
+        value: "5000"
+      - key: NODE_ENV
+        value: "production"
+    autoDeployBranch: main
