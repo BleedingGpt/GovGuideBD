@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
@@ -28,6 +28,18 @@ const translations = {
 };
 
 export default function SearchPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen pt-14 md:pt-16 bg-slate-50 flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-blue-700 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }>
+      <SearchContent />
+    </Suspense>
+  );
+}
+
+function SearchContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
   const [lang, setLang] = useState('en');
