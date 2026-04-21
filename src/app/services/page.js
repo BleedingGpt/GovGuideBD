@@ -2,16 +2,35 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const translations = {
+  en: { title: 'All Services', subtitle: 'Browse all government services available in Bangladesh', search: 'Search services...', noResults: 'No services found', tryDifferent: 'Try a different search or category' },
+  bn: { title: 'সমস্ত সেবা', subtitle: 'বাংলাদেশের সমস্ত সরকারি সেবা', search: 'সেবা খুঁজুন...', noResults: 'কোন সেবা পাওয়া যায়নি', tryDifferent: 'অন্য সার্চ বা ক্যাটেগরি চেষ্টা করুন' }
+};
+
 export default function ServicesPage() {
+  const searchParams = useSearchParams();
+  const urlCategory = searchParams.get('category');
+  
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState(urlCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [lang, setLang] = useState('en');
+
+  useEffect(() => {
+    setLang(localStorage.getItem('lang') || 'en');
+    const handleLang = () => setLang(localStorage.getItem('lang') || 'en');
+    window.addEventListener('lang-changed', handleLang);
+    return () => window.removeEventListener('lang-changed', handleLang);
+  }, []);
+
+  const t = translations[lang] || translations.en;
 
   // Fetch services from API
   useEffect(() => {
@@ -19,6 +38,9 @@ export default function ServicesPage() {
       .then(res => res.json())
       .then(data => {
         setServices(data);
+        if (urlCategory) {
+          setActiveCategory(urlCategory);
+        }
         setLoading(false);
       })
       .catch(err => {
@@ -38,11 +60,11 @@ export default function ServicesPage() {
 
   // Category counts
   const categories = [
-    { id: 'all', title_en: 'All Services', count: services.length },
-    { id: 'nid', title_en: 'National ID', count: services.filter(s => s.category === 'nid').length },
-    { id: 'passport', title_en: 'Passport', count: services.filter(s => s.category === 'passport').length },
-    { id: 'business', title_en: 'Business', count: services.filter(s => s.category === 'business').length },
-    { id: 'land', title_en: 'Land', count: services.filter(s => s.category === 'land').length },
+    { id: 'all', title_en: 'All Services', title_bn: 'সমস্ত সেবা', count: services.length },
+    { id: 'nid', title_en: 'National ID', title_bn: 'এনআইডি', count: services.filter(s => s.category === 'nid').length },
+    { id: 'passport', title_en: 'Passport', title_bn: 'পাসপোর্ট', count: services.filter(s => s.category === 'passport').length },
+    { id: 'business', title_en: 'Business', title_bn: 'ব্যবসা', count: services.filter(s => s.category === 'business').length },
+    { id: 'land', title_en: 'Land', title_bn: 'জমি', count: services.filter(s => s.category === 'land').length },
   ];
 
   // Animation
@@ -72,7 +94,7 @@ export default function ServicesPage() {
       <div className="min-h-screen pt-14 md:pt-16 flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-700 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading services...</p>
+          <p className="text-slate-600">{lang === 'bn' ? 'সেবা লোড হচ্ছে...' : 'Loading services...'}</p>
         </div>
       </div>
     );
@@ -83,10 +105,10 @@ export default function ServicesPage() {
       <div className="bg-white border-b border-gray-100 px-3 md:px-4 py-6 md:py-8">
         <div className="max-w-6xl mx-auto">
           <h1 className="text-2xl md:text-3xl font-bold text-slate-800 mb-2">
-            All Services
+            {t.title}
           </h1>
           <p className="text-slate-600 text-sm md:text-base">
-            Browse all government services available in Bangladesh
+            {t.subtitle}
           </p>
         </div>
       </div>
@@ -102,7 +124,7 @@ export default function ServicesPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search services..."
+              placeholder={t.search}
               className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-blue-700 transition-colors"
             />
           </div>
@@ -120,7 +142,7 @@ export default function ServicesPage() {
                   : 'bg-white text-slate-600 border border-gray-200 hover:border-blue-700 hover:text-blue-700'
               }`}
             >
-              {cat.title_en}
+              {lang === 'bn' ? cat.title_bn : cat.title_en}
               <span className="ml-1 text-xs opacity-75">({cat.count})</span>
             </button>
           ))}
@@ -146,10 +168,10 @@ export default function ServicesPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold text-slate-800 text-sm md:text-base truncate">
-                      {service.title_en}
+                      {lang === 'bn' && service.title_bn ? service.title_bn : service.title_en}
                     </h3>
                     <p className="text-slate-500 text-xs md:text-sm truncate">
-                      {service.title_bn}
+                      {lang === 'bn' ? service.title_en : service.title_bn}
                     </p>
                   </div>
                 </div>
@@ -166,8 +188,8 @@ export default function ServicesPage() {
         ) : (
           <div className="text-center py-12">
             <div className="text-5xl mb-4">🔍</div>
-            <h3 className="text-lg font-semibold text-slate-800 mb-2">No services found</h3>
-            <p className="text-slate-600">Try a different search or category</p>
+            <h3 className="text-lg font-semibold text-slate-800 mb-2">{t.noResults}</h3>
+            <p className="text-slate-600">{t.tryDifferent}</p>
           </div>
         )}
       </div>

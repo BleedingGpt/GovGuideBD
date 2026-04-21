@@ -59,6 +59,7 @@ export default function Navbar() {
     { href: '/', label: lang === 'en' ? 'Home' : 'হোম' },
     { href: '/services', label: lang === 'en' ? 'Services' : 'সেবাসমূহ' },
     { href: '/about', label: lang === 'en' ? 'About' : 'সন্বন্ধে' },
+    { href: '/help', label: lang === 'en' ? 'Help' : 'সাহায্য' },
   ];
 
   if (!checked) {

@@ -14,8 +14,10 @@ const services = [
     fees: 345,
     processing_time: '30-45 days',
     office_info: { locations: ['Election Commission Main Office, Keraniganj, Dhaka'], contacts: ['02-55010001'] },
+    office_info_bn: { locations: ['নির্বাচন কমিশন প্রধান কার্যালয়, কেরানীগঞ্জ, ঢাকা'], contacts: ['02-55010001'] },
     intent_keywords: ['nid', 'national id', 'smart card', 'জাতীয় পরিচয়পত্র'],
     related_services: ['NID Correction', 'NID Duplicate'],
+    related_services_bn: ['এনআইডি সংশোধন', 'এনআইডি ডুপ্লিকেট'],
     is_premium: false,
     views: 2345
   },
@@ -30,8 +32,10 @@ const services = [
     fees: 115,
     processing_time: '15-20 days',
     office_info: { locations: ['Election Commission Office, Dhaka'], contacts: ['02-55010001'] },
+    office_info_bn: { locations: ['নির্বাচন কমিশন কার্যালয়, ঢাকা'], contacts: ['02-55010001'] },
     intent_keywords: ['nid correction', 'name correction', 'address correction'],
     related_services: ['NID Registration', 'NID Duplicate'],
+    related_services_bn: ['এনআইডি নিবন্ধন', 'এনআইডি ডুপ্লিকেট'],
     is_premium: false,
     views: 1234
   },
@@ -46,8 +50,10 @@ const services = [
     fees: 1000,
     processing_time: '15-30 days',
     office_info: { locations: ['Passport Office, Dhaka', 'Passport Office, Chittagong'], contacts: ['02-9336641'] },
+    office_info_bn: { locations: ['পাসপোর্ট অফিস, ঢাকা', 'পাসপোর্ট অফিস, চট্টগ্রাম'], contacts: ['02-9336641'] },
     intent_keywords: ['passport', 'bps', 'travel', 'পাসপোর্ট'],
     related_services: ['Passport Renewal', 'Re-issue Passport'],
+    related_services_bn: ['পাসপোর্ট নবায়ন', 'পাসপোর্ট পুনরায় ইস্যু'],
     is_premium: false,
     views: 1890
   },
@@ -62,8 +68,10 @@ const services = [
     fees: 800,
     processing_time: '15-30 days',
     office_info: { locations: ['Passport Office, Dhaka'], contacts: ['02-9336641'] },
+    office_info_bn: { locations: ['পাসপোর্ট অফিস, ঢাকা'], contacts: ['02-9336641'] },
     intent_keywords: ['passport renewal', 'পাসপোর্ট নবায়ন'],
     related_services: ['Passport Application'],
+    related_services_bn: ['পাসপোর্ট আবেদন'],
     is_premium: false,
     views: 1567
   },
@@ -78,8 +86,10 @@ const services = [
     fees: 0,
     processing_time: '5-7 days',
     office_info: { locations: ['Union Parishad', 'City Corporation'], contacts: [] },
+    office_info_bn: { locations: ['ইউনিয়ন পরিষদ', 'সিটি কর্পোরেশন'], contacts: [] },
     intent_keywords: ['birth certificate', 'জন্মনিবন্ধন'],
     related_services: ['Marriage Certificate', 'Death Certificate'],
+    related_services_bn: ['বিবাহনিবন্ধন', 'মৃত্যু সনদ'],
     is_premium: false,
     views: 1567
   },
@@ -94,8 +104,10 @@ const services = [
     fees: 500,
     processing_time: '7-14 days',
     office_info: { locations: ['City Corporation', 'Pourasava'], contacts: [] },
+    office_info_bn: { locations: ['সিটি কর্পোরেশন', 'পৌরসভা'], contacts: [] },
     intent_keywords: ['trade license', 'business license', 'ট্রেড লাইসেন্স'],
     related_services: ['TIN', 'Company Registration'],
+    related_services_bn: ['টিন', 'কোম্পানি নিবন্ধন'],
     is_premium: false,
     views: 1234
   },
@@ -109,9 +121,11 @@ const services = [
     documents_bn: ['দলিল', 'খতিয়ান', 'এনআইডি কার্ড', 'ফটো'],
     fees: 200,
     processing_time: '30-60 days',
-    office_info: { locations: ['Sub Registry Office'], contacts: [] },
-    intent_keywords: ['land mutation', 'জমি মিউটেশন', '权属'],
+    office_info: { locations: ['Sub Registry Office', 'DC Office'], contacts: ['02-55010001'] },
+    office_info_bn: { locations: ['সাব-রেজিস্ট্রি অফিস', 'জেলা প্রশাসক কার্যালয়'], contacts: ['02-55010001'] },
+    intent_keywords: ['land mutation', 'জমি মিউটেশন'],
     related_services: ['Plot Record', 'Deed Registration'],
+    related_services_bn: ['প্লট রেকর্ড', 'দলিল নিবন্ধন'],
     is_premium: false,
     views: 987
   },
@@ -126,8 +140,10 @@ const services = [
     fees: 200,
     processing_time: '7-14 days',
     office_info: { locations: ['Union Parishad', 'City Corporation'], contacts: [] },
+    office_info_bn: { locations: ['ইউনিয়ন পরিষদ', 'সিটি কর্পোরেশন'], contacts: [] },
     intent_keywords: ['marriage certificate', 'বিবাহনিবন্ধন'],
     related_services: ['Birth Certificate'],
+    related_services_bn: ['জন্মনিবন্ধন'],
     is_premium: false,
     views: 756
   }
@@ -141,15 +157,12 @@ async function seedServices() {
 
     const { default: Service } = await import('./models/Service.js');
     
-    // Clear old services
     await Service.deleteMany({});
     console.log('Cleared old services');
 
-    // Insert new services
     await Service.insertMany(services);
     console.log(`✅ Added ${services.length} services!`);
 
-    // Show count
     const count = await Service.countDocuments();
     console.log(`Total services in DB: ${count}`);
 

@@ -17,9 +17,12 @@ const serviceSchema = new mongoose.Schema({
     type: String
   },
   description_bn: {
-    type: [String]
+    type: String
   },
   documents: {
+    type: [String]
+  },
+  documents_bn: {
     type: [String]
   },
   fees: {
@@ -34,10 +37,18 @@ const serviceSchema = new mongoose.Schema({
     contacts: [String],
     websites: [String]
   },
+  office_info_bn: {
+    locations: [String],
+    contacts: [String],
+    websites: [String]
+  },
   intent_keywords: {
     type: [String]
   },
   related_services: {
+    type: [String]
+  },
+  related_services_bn: {
     type: [String]
   },
   seasonal_trend: {

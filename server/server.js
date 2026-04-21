@@ -4,6 +4,7 @@ import cors from 'cors';
 import connectDB from './config/db.js';
 import serviceRoutes from './routes/services.js';
 import authRoutes from './routes/auth.js';
+import aiRoutes from './routes/ai.js';
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ app.use(express.json());
 // Routes
 app.use('/api/services', serviceRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Error handler
 app.use((err, req, res, next) => {

@@ -6,9 +6,24 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const translations = {
+  en: { title: 'Find Government Services', title2: 'Easily in One Place', subtitle: 'Get all the information you need about NID, Passport, Land, Business registration and more. Simple, fast, and reliable.', search: 'Search services...', popular: 'Popular:', services: 'Services', available: 'Available', free: 'Free', toUse: 'To Use' },
+  bn: { title: 'সরকারি সেবা খুঁজুন', title2: 'সহজে এক জায়গায়', subtitle: 'এনআইডি, পাসপোর্ট, জমি, ব্যবসা সম্পর্কে সব তথ্য পান।', search: 'সেবা খুঁজুন...', popular: 'জনপ্রিয়:', services: 'সেবা', available: 'উপলব্ধ', free: 'বিনামূল্যে', toUse: 'ব্যবহার' }
+};
+
 export default function Hero() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [lang, setLang] = useState('en');
   const containerRef = useRef(null);
+
+  useEffect(() => {
+    setLang(localStorage.getItem('lang') || 'en');
+    const handleLang = () => setLang(localStorage.getItem('lang') || 'en');
+    window.addEventListener('lang-changed', handleLang);
+    return () => window.removeEventListener('lang-changed', handleLang);
+  }, []);
+
+  const t = translations[lang] || translations.en;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -32,16 +47,13 @@ export default function Hero() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+      window.location.href = `/services?q=${encodeURIComponent(searchQuery)}`;
     }
   };
 
-  const popularSearches = [
-    { label: 'NID', query: 'NID' },
-    { label: 'Passport', query: 'Passport' },
-    { label: 'Birth Cert', query: 'Birth Certificate' },
-    { label: 'Trade License', query: 'Trade License' }
-  ];
+  const popularSearches_en = [{ label: 'NID', query: 'NID' }, { label: 'Passport', query: 'Passport' }, { label: 'Birth Cert', query: 'Birth Certificate' }, { label: 'Trade License', query: 'Trade License' }];
+  const popularSearches_bn = [{ label: 'এনআইডি', query: 'NID' }, { label: 'পাসপোর্ট', query: 'Passport' }, { label: 'জন্মনিবন্ধন', query: 'Birth Certificate' }, { label: 'ট্রেড লাইসেন্স', query: 'Trade License' }];
+  const popularSearches = lang === 'bn' ? popularSearches_bn : popularSearches_en;
 
   return (
     <section 
@@ -65,14 +77,13 @@ export default function Hero() {
 
         {/* Title */}
         <h1 className="hero-title text-2xl md:text-4xl lg:text-5xl font-bold text-slate-800 mb-3 md:mb-4 px-2">
-          Find Government Services
-          <span className="block text-blue-700 mt-1">Easily in One Place</span>
+          {t.title}
+          <span className="block text-blue-700 mt-1">{t.title2}</span>
         </h1>
 
         {/* Subtitle */}
         <p className="hero-subtitle text-sm md:text-lg text-slate-600 mb-6 md:mb-8 max-w-2xl mx-auto px-4">
-          Get all the information you need about NID, Passport, Land, Business registration 
-          and more. Simple, fast, and reliable.
+          {t.subtitle}
         </p>
 
         {/* Search Box - Fully Responsive */}
@@ -91,7 +102,7 @@ export default function Hero() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search services..."
+                placeholder={t.search}
                 className="flex-1 px-2 py-3 md:py-5 outline-none text-slate-700 placeholder-slate-400 text-sm md:text-base"
               />
               
@@ -107,7 +118,7 @@ export default function Hero() {
 
           {/* Quick Suggestions - Wraps properly on mobile */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-2 mt-3 md:mt-4 px-2">
-            <span className="text-xs md:text-sm text-slate-500 mr-1">Popular:</span>
+            <span className="text-xs md:text-sm text-slate-500 mr-1">{t.popular}</span>
             {popularSearches.map((item) => (
               <button 
                 key={item.query}
@@ -124,17 +135,17 @@ export default function Hero() {
         <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 lg:gap-16 mt-8 md:mt-12 pt-6 md:pt-8 border-t border-gray-100">
           <div className="text-center min-w-[80px]">
             <div className="text-xl md:text-3xl font-bold text-slate-800">500+</div>
-            <div className="text-xs md:text-sm text-slate-500">Services</div>
+            <div className="text-xs md:text-sm text-slate-500">{t.services}</div>
           </div>
           <div className="w-px h-8 bg-gray-200 hidden sm:block"></div>
           <div className="text-center min-w-[80px]">
             <div className="text-xl md:text-3xl font-bold text-slate-800">24/7</div>
-            <div className="text-xs md:text-sm text-slate-500">Available</div>
+            <div className="text-xs md:text-sm text-slate-500">{t.available}</div>
           </div>
           <div className="w-px h-8 bg-gray-200 hidden sm:block"></div>
           <div className="text-center min-w-[80px]">
-            <div className="text-xl md:text-3xl font-bold text-slate-800">Free</div>
-            <div className="text-xs md:text-sm text-slate-500">To Use</div>
+            <div className="text-xl md:text-3xl font-bold text-slate-800">{t.free}</div>
+            <div className="text-xs md:text-sm text-slate-500">{t.toUse}</div>
           </div>
         </div>
       </div>
