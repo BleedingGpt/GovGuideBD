@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
@@ -14,6 +14,18 @@ const translations = {
 };
 
 export default function ServicesPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen pt-14 md:pt-16 flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-blue-700 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }>
+      <ServicesContent />
+    </Suspense>
+  );
+}
+
+function ServicesContent() {
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get('category');
   
