@@ -70,7 +70,6 @@ export default function Footer() {
 
         <div className="border-t border-slate-800 mt-8 pt-8 flex flex-col md:flex-row items-center justify-between">
           <p className="text-slate-500 text-sm">© 2026 GovGuide BD. {tt.rights}</p>
-          <p className="text-slate-500 text-sm mt-2 md:mt-0">{tt.made} with ❤️ for Bangladesh</p>
         </div>
       </div>
     </footer>
