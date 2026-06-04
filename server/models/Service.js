@@ -63,6 +63,35 @@ const serviceSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  // --- PROCEDURE WIZARD FIELDS (v2.0) ---
+  procedure_en: {
+    type: [String],
+    default: []
+  },
+  procedure_bn: {
+    type: [String],
+    default: []
+  },
+  common_mistakes_en: {
+    type: [String],
+    default: []
+  },
+  common_mistakes_bn: {
+    type: [String],
+    default: []
+  },
+  official_links: {
+    type: [String],
+    default: []
+  },
+  legal_framework_en: {
+    type: [String],
+    default: []
+  },
+  legal_framework_bn: {
+    type: [String],
+    default: []
+  },
   created_at: {
     type: Date,
     default: Date.now

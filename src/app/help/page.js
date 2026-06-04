@@ -35,11 +35,15 @@ const translations = {
 };
 
 export default function HelpPage() {
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('lang') || 'en';
+    }
+    return 'en';
+  });
   const [openFaq, setOpenFaq] = useState(null);
 
   useEffect(() => {
-    setLang(localStorage.getItem('lang') || 'en');
     const handleLang = () => setLang(localStorage.getItem('lang') || 'en');
     window.addEventListener('lang-changed', handleLang);
     return () => window.removeEventListener('lang-changed', handleLang);

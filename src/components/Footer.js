@@ -4,10 +4,14 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 export default function Footer() {
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('lang') || 'en';
+    }
+    return 'en';
+  });
 
   useEffect(() => {
-    setLang(localStorage.getItem('lang') || 'en');
     const handleLang = () => setLang(localStorage.getItem('lang') || 'en');
     window.addEventListener('lang-changed', handleLang);
     return () => window.removeEventListener('lang-changed', handleLang);

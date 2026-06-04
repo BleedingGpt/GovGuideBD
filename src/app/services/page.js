@@ -33,10 +33,14 @@ function ServicesContent() {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState(urlCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('lang') || 'en';
+    }
+    return 'en';
+  });
 
   useEffect(() => {
-    setLang(localStorage.getItem('lang') || 'en');
     const handleLang = () => setLang(localStorage.getItem('lang') || 'en');
     window.addEventListener('lang-changed', handleLang);
     return () => window.removeEventListener('lang-changed', handleLang);
@@ -49,7 +53,12 @@ function ServicesContent() {
     fetch('/api/services')
       .then(res => res.json())
       .then(data => {
-        setServices(data);
+        if (Array.isArray(data)) {
+          setServices(data);
+        } else {
+          console.error('API returned non-array:', data);
+          setServices([]);
+        }
         if (urlCategory) {
           setActiveCategory(urlCategory);
         }
@@ -188,12 +197,7 @@ function ServicesContent() {
                   </div>
                 </div>
                 
-                <div className="flex items-center justify-between mt-3 md:mt-4 pt-3 border-t border-gray-100">
-                  <span className="text-slate-600 text-xs md:text-sm">
-                    {service.fees === 0 ? 'Free' : `৳${service.fees}`}
-                  </span>
-                  <span className="text-slate-500 text-xs md:text-sm">{service.processing_time}</span>
-                </div>
+                
               </Link>
             ))}
           </div>

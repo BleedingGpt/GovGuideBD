@@ -42,14 +42,17 @@ export default function SearchPage() {
 function SearchContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('lang') || 'en';
+    }
+    return 'en';
+  });
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState(query);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem('lang') || 'en';
-    setLang(savedLang);
     const handleLang = () => setLang(localStorage.getItem('lang') || 'en');
     window.addEventListener('lang-changed', handleLang);
     return () => window.removeEventListener('lang-changed', handleLang);
@@ -177,12 +180,6 @@ function SearchContent() {
                         {lang === 'bn' ? service.title_en : service.title_bn}
                       </p>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                    <span className="text-slate-600 text-xs">
-                      {service.fees === 0 ? 'Free' : `৳${service.fees}`}
-                    </span>
-                    <span className="text-slate-500 text-xs">{service.processing_time}</span>
                   </div>
                 </Link>
               ))}

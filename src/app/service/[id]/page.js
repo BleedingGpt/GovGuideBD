@@ -4,16 +4,22 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import gsap from 'gsap';
+import { ProcedureGuide } from '@/components/StepByStepWizard';
+import DocumentChecklist from '@/components/DocumentChecklist';
 
 export default function ServiceDetail() {
   const params = useParams();
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('docs');
-  const [lang, setLang] = useState('en');
+  const [activeTab, setActiveTab] = useState('procedure');
+  const [lang, setLang] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('lang') || 'en';
+    }
+    return 'en';
+  });
 
   useEffect(() => {
-    setLang(localStorage.getItem('lang') || 'en');
     const handleLang = () => setLang(localStorage.getItem('lang') || 'en');
     window.addEventListener('lang-changed', handleLang);
     return () => window.removeEventListener('lang-changed', handleLang);
@@ -24,11 +30,16 @@ export default function ServiceDetail() {
     fetch('/api/services')
       .then(res => res.json())
       .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          console.error('API returned invalid data:', data);
+          setService(null);
+          setLoading(false);
+          return;
+        }
         const found = data.find(s => s._id === params.id);
         if (found) {
           setService(found);
         } else {
-          // Default to first service if not found
           setService(data[0] || null);
         }
         setLoading(false);
@@ -48,7 +59,8 @@ export default function ServiceDetail() {
   const t = {
     en: {
       home: 'Home', services: 'Services', loading: 'Loading...', notFound: 'Service Not Found', goHome: 'Go Home',
-      documents: 'Documents', offices: 'Offices', related: 'Related', legal: 'Legal',
+      procedure: 'Procedure', documents: 'Documents', offices: 'Offices', related: 'Related', legal: 'Legal',
+      stepByStep: 'Step-by-Step Guide', stepByStepDesc: 'Follow these steps to complete your application — no confusion, no mistakes.',
       requiredDocs: 'Required Documents', docsNote: 'All documents must be original. Bring originals for verification.',
       quickInfo: 'Quick Info', fee: 'Fee', processingTime: 'Processing Time', language: 'Language',
       startAppFree: 'Start Application', startAppPremium: 'Buy Premium Guide', startAppDesc: 'Get step-by-step guided application with our Premium service',
@@ -58,8 +70,9 @@ export default function ServiceDetail() {
       updated: 'Updated:', free: 'Free', noLoc: 'Location not available'
     },
     bn: {
-      home: 'হোম', services: 'সেবাসমূহ', loading: 'লোড হচ্ছে...', notFound: 'সেউা পাওয়া যায়নি', goHome: 'হোমে যান',
-      documents: 'ডকুমেন্ট', offices: 'অফিস', related: 'সম্পর্কিত', legal: 'আইনি',
+      home: 'হোম', services: 'সেবাসমূহ', loading: 'লোড হচ্ছে...', notFound: 'সেবা পাওয়া যায়নি', goHome: 'হোমে যান',
+      procedure: 'পদ্ধতি', documents: 'ডকুমেন্ট', offices: 'অফিস', related: 'সম্পর্কিত', legal: 'আইনি',
+      stepByStep: 'ধাপে ধাপে নির্দেশিকা', stepByStepDesc: 'আবেদন সম্পন্ন করতে এই ধাপগুলো অনুসরণ করুন — কোনো ঝামেলা নেই, কোনো ভুল নেই।',
       requiredDocs: 'প্রয়োজনীয় ডকুমেন্ট', docsNote: 'সব ডকুমেন্টের মূল কপি আনতে হবে।',
       quickInfo: 'দ্রুত তথ্য', fee: 'ফি', processingTime: 'সময়', language: 'ভাষা',
       startAppFree: 'আবেদন শুরু', startAppPremium: 'প্রিমিয়াম গাইড কিনুন', startAppDesc: 'প্রিমিয়াম সার্ভিসে ধাপে ধাপে গাইড পান',
@@ -95,7 +108,6 @@ export default function ServiceDetail() {
     );
   }
 
-  const docs = lang === 'bn' && service.documents_bn ? service.documents_bn : (service.documents || []);
   const desc = lang === 'bn' && service.description_bn ? service.description_bn : (service.description_en || '');
   const title = lang === 'bn' && service.title_bn ? service.title_bn : service.title_en;
 
@@ -142,6 +154,9 @@ export default function ServiceDetail() {
 
             <div className="bg-white rounded-xl md:rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
               <div className="flex overflow-x-auto border-b border-gray-100">
+                <button onClick={() => setActiveTab('procedure')} className={`flex-1 min-w-max px-3 md:px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'procedure' ? 'text-blue-700 border-b-2 border-blue-700 bg-blue-50/50' : 'text-slate-600 hover:text-slate-800'}`}>
+                  🎯 {tt.procedure}
+                </button>
                 <button onClick={() => setActiveTab('docs')} className={`flex-1 min-w-max px-3 md:px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'docs' ? 'text-blue-700 border-b-2 border-blue-700 bg-blue-50/50' : 'text-slate-600 hover:text-slate-800'}`}>
                   📋 {tt.documents}
                 </button>
@@ -157,22 +172,19 @@ export default function ServiceDetail() {
               </div>
 
               <div className="p-4 md:p-6">
+                {activeTab === 'procedure' && (
+                  <div>
+                    <div className="mb-4">
+                      <h3 className="font-semibold text-slate-800 text-base md:text-lg">🎯 {tt.stepByStep}</h3>
+                      <p className="text-xs md:text-sm text-slate-500 mt-1">{tt.stepByStepDesc}</p>
+                    </div>
+                    <ProcedureGuide service={service} lang={lang} />
+                  </div>
+                )}
+
                 {activeTab === 'docs' && (
                   <div>
-                    <h3 className="font-semibold text-slate-800 mb-3 md:mb-4 text-sm md:text-base">{tt.requiredDocs}</h3>
-                    <ul className="space-y-2 md:space-y-3">
-                      {docs.map((doc, index) => (
-                        <li key={index} className="flex items-start gap-3">
-                          <span className="w-5 h-5 mt-0.5 md:mt-1 bg-green-100 text-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                          </span>
-                          <span className="text-slate-700 text-sm md:text-base">{doc}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                      <p className="text-amber-800 text-xs md:text-sm">⚠️ {tt.docsNote}</p>
-                    </div>
+                    <DocumentChecklist service={service} lang={lang} />
                   </div>
                 )}
 
@@ -224,7 +236,19 @@ export default function ServiceDetail() {
                   <div className="space-y-4">
                     <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
                       <div className="flex items-center gap-2 mb-3"><span className="text-xl">⚖️</span><h4 className="font-semibold text-slate-800">{tt.legal}</h4></div>
-                      <p className="text-xs text-slate-500">{tt.source}</p>
+                      <p className="text-xs text-slate-500 mb-3">{tt.source}</p>
+                      {(lang === 'en' ? service.legal_framework_en : service.legal_framework_bn)?.length > 0 ? (
+                        <ul className="space-y-2">
+                          {(lang === 'en' ? service.legal_framework_en : service.legal_framework_bn).map((act, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                              <span className="text-blue-600 mt-1 shrink-0">📜</span>
+                              <span>{act}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-slate-500">{lang === 'en' ? 'Legal framework information not yet available for this service.' : 'এই পরিষেবার জন্য আইনি কাঠামোর তথ্য এখনও উপলব্ধ নয়।'}</p>
+                      )}
                     </div>
                   </div>
                 )}

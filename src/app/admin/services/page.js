@@ -15,7 +15,9 @@ export default function AdminServices() {
   const [formData, setFormData] = useState({
     title_en: '', title_bn: '', category: 'nid', description_en: '', description_bn: '',
     documents: [], documents_bn: [], fees: 0, processing_time: '', office_info: { locations: [], contacts: [] },
-    intent_keywords: [], related_services: [], is_premium: false
+    intent_keywords: [], related_services: [], is_premium: false,
+    procedure_en: '', procedure_bn: '', common_mistakes_en: '', common_mistakes_bn: '', official_links: '',
+    legal_framework_en: '', legal_framework_bn: ''
   });
   const [saving, setSaving] = useState(false);
 
@@ -46,7 +48,9 @@ export default function AdminServices() {
       title_en: '', title_bn: '', category: 'nid', description_en: '', description_bn: '',
       documents: [], documents_bn: [], fees: 0, processing_time: '',
       office_info: { locations: [], contacts: [] },
-      intent_keywords: [], related_services: [], is_premium: false
+      intent_keywords: [], related_services: [], is_premium: false,
+    procedure_en: '', procedure_bn: '', common_mistakes_en: '', common_mistakes_bn: '', official_links: '',
+    legal_framework_en: '', legal_framework_bn: ''
     });
     setShowModal(true);
   };
@@ -66,7 +70,14 @@ export default function AdminServices() {
       office_info: service.office_info || { locations: [], contacts: [] },
       intent_keywords: service.intent_keywords || [],
       related_services: service.related_services || [],
-      is_premium: service.is_premium || false
+      is_premium: service.is_premium || false,
+      procedure_en: (service.procedure_en || []).join('\n'),
+      procedure_bn: (service.procedure_bn || []).join('\n'),
+      common_mistakes_en: (service.common_mistakes_en || []).join('\n'),
+      common_mistakes_bn: (service.common_mistakes_bn || []).join('\n'),
+      official_links: (service.official_links || []).join('\n'),
+      legal_framework_en: (service.legal_framework_en || []).join('\n'),
+      legal_framework_bn: (service.legal_framework_bn || []).join('\n')
     });
     setShowModal(true);
   };
@@ -74,6 +85,18 @@ export default function AdminServices() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
+
+    // Convert textareas to arrays before sending
+    const submitData = {
+      ...formData,
+      procedure_en: formData.procedure_en ? formData.procedure_en.split('\n').filter(s => s.trim()) : [],
+      procedure_bn: formData.procedure_bn ? formData.procedure_bn.split('\n').filter(s => s.trim()) : [],
+      common_mistakes_en: formData.common_mistakes_en ? formData.common_mistakes_en.split('\n').filter(s => s.trim()) : [],
+      common_mistakes_bn: formData.common_mistakes_bn ? formData.common_mistakes_bn.split('\n').filter(s => s.trim()) : [],
+      official_links: formData.official_links ? formData.official_links.split('\n').filter(s => s.trim()) : [],
+      legal_framework_en: formData.legal_framework_en ? formData.legal_framework_en.split('\n').filter(s => s.trim()) : [],
+      legal_framework_bn: formData.legal_framework_bn ? formData.legal_framework_bn.split('\n').filter(s => s.trim()) : []
+    };
 
     try {
       const url = editingService 
@@ -85,7 +108,7 @@ export default function AdminServices() {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(submitData)
       });
 
       if (res.ok) {
@@ -147,27 +170,32 @@ export default function AdminServices() {
               </thead>
               <tbody>
                 {services.map((service) => (
-                  <tr key={service._id} className="border-b border-gray-100">
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-800">{service.title_en}</p>
-                      <p className="text-sm text-slate-500">{service.title_bn}</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
-                        {service.category}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      {service.fees === 0 ? 'Free' : `৳${service.fees}`}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{service.views || 0}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex gap-2">
-                        <button onClick={() => openEdit(service)} className="px-2 py-1 text-xs text-blue-700 hover:underline">Edit</button>
-                        <button onClick={() => handleDelete(service._id)} className="px-2 py-1 text-xs text-red-700 hover:underline">Delete</button>
-                      </div>
-                    </td>
-                  </tr>
+                    <tr key={service._id} className="border-b border-gray-100">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium text-slate-800">{service.title_en}</p>
+                          {service.procedure_en && service.procedure_en.length > 0 && (
+                            <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-[10px] font-semibold rounded">GUIDE</span>
+                          )}
+                        </div>
+                        <p className="text-sm text-slate-500">{service.title_bn}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
+                          {service.category}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {service.fees === 0 ? 'Free' : `৳${service.fees}`}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">{service.views || 0}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex gap-2">
+                          <button onClick={() => openEdit(service)} className="px-2 py-1 text-xs text-blue-700 hover:underline">Edit</button>
+                          <button onClick={() => handleDelete(service._id)} className="px-2 py-1 text-xs text-red-700 hover:underline">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
                 ))}
               </tbody>
             </table>
@@ -235,6 +263,61 @@ export default function AdminServices() {
                   className="w-4 h-4" />
                 <label className="text-sm text-slate-700">Premium Service</label>
               </div>
+
+              {/* --- PROCEDURE WIZARD FIELDS --- */}
+              <div className="border-t border-gray-200 pt-4 mt-4">
+                <h3 className="text-sm font-semibold text-blue-700 mb-3">🎯 Procedure Wizard (Step-by-Step Guide)</h3>
+                
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Procedure Steps (English) — one step per line</label>
+                  <textarea value={formData.procedure_en} onChange={e => setFormData({...formData, procedure_en: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg font-mono text-sm" rows={6}
+                    placeholder="Go to the Election Commission office...&#10;Fill out Form 1...&#10;Pay the fee of 345 taka..." />
+                </div>
+                
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Procedure Steps (Bangla) — one step per line</label>
+                  <textarea value={formData.procedure_bn} onChange={e => setFormData({...formData, procedure_bn: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg font-mono text-sm" rows={6}
+                    placeholder="নির্বাচন কমিশন অফিসে যান...&#10;ফর্ম ১ পূরণ করুন...&#10;৩৪৫ টাকা ফি জমা দিন..." />
+                </div>
+
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Common Mistakes (English) — one per line</label>
+                  <textarea value={formData.common_mistakes_en} onChange={e => setFormData({...formData, common_mistakes_en: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg font-mono text-sm" rows={3}
+                    placeholder="Name mismatch between documents...&#10;Wrong photo size..." />
+                </div>
+
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Common Mistakes (Bangla) — one per line</label>
+                  <textarea value={formData.common_mistakes_bn} onChange={e => setFormData({...formData, common_mistakes_bn: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg font-mono text-sm" rows={3}
+                    placeholder="ডকুমেন্টের নামের অমিল...&#10;ভুল ফটো সাইজ..." />
+                </div>
+
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Official Links — one per line</label>
+                  <textarea value={formData.official_links} onChange={e => setFormData({...formData, official_links: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg font-mono text-sm" rows={2}
+                    placeholder="https://ecs.gov.bd&#10;https://services.nidw.gov.bd" />
+                </div>
+
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Legal Framework (English) — one act per line</label>
+                  <textarea value={formData.legal_framework_en} onChange={e => setFormData({...formData, legal_framework_en: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg font-mono text-sm" rows={3}
+                    placeholder="National Identity Registration Act, 2010...&#10;Electoral Roll Act, 2009..." />
+                </div>
+
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Legal Framework (Bangla) — one act per line</label>
+                  <textarea value={formData.legal_framework_bn} onChange={e => setFormData({...formData, legal_framework_bn: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg font-mono text-sm" rows={3}
+                    placeholder="জাতীয় পরিচয় নিবন্ধন আইন, ২০১০...&#10;ভোটার তালিকা আইন, ২০০৯..." />
+                </div>
+              </div>
+
               <div className="flex gap-3 pt-4">
                 <button type="submit" disabled={saving}
                   className="px-6 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 disabled:opacity-50">
