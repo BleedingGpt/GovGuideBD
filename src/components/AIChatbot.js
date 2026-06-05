@@ -81,21 +81,34 @@ export default function AIChatbot() {
         const title = lang === 'bn' && matchedService.title_bn ? matchedService.title_bn : matchedService.title_en;
         const fee = matchedService.fees === 0 ? (lang === 'bn' ? 'বিনামূল্যে' : 'Free') : 'Tk ' + matchedService.fees;
         
+        // Check if user is asking about documents/photos/requirements
+        const docQuery = userQ.toLowerCase();
+        const docKeywords = ['photo', 'photos', 'document', 'documents', 'need', 'require', 'required', 'requirement', 'requirements', 'list', 'what', 'ছবি', 'ডকুমেন্ট', 'প্রয়োজন', 'কি লাগে', 'দরকার', 'তালিকা'];
+        const askingAboutDocs = docKeywords.some(kw => docQuery.includes(kw));
+        
         if (hasProcedure) {
-          // Show procedure steps
           const steps = lang === 'bn' && matchedService.procedure_bn?.length
             ? matchedService.procedure_bn
             : matchedService.procedure_en;
           
-          const maxSteps = Math.min(steps.length, 3); // Show first 3 steps in chat
+          const maxSteps = Math.min(steps.length, 3);
           
-          responseText = lang === 'bn'
-            ? `🎯 **${title}** — ${t.procedure}:\n\n`
-            : `🎯 **${title}** — ${t.procedure}:\n\n`;
+          responseText = `🎯 **${title}**\n\n`;
+
+          // If asking about docs, show the required documents list FIRST
+          if (askingAboutDocs && matchedService.documents?.length) {
+            const docs = lang === 'bn' && matchedService.documents_bn?.length
+              ? matchedService.documents_bn
+              : matchedService.documents;
+            responseText += `📋 **${lang === 'bn' ? 'প্রয়োজনীয় ডকুমেন্ট' : 'Required Documents'}:**\n`;
+            docs.forEach(doc => { responseText += `• ${doc}\n`; });
+            responseText += `\n`;
+          }
           
+          responseText += `**${t[lang].procedure}:**\n\n`;
           for (let i = 0; i < maxSteps; i++) {
             const stepNum = i + 1;
-            responseText += `**${t.step} ${stepNum}:** ${steps[i]}\n\n`;
+            responseText += `**${t[lang].step} ${stepNum}:** ${steps[i]}\n\n`;
           }
 
           if (steps.length > 3) {

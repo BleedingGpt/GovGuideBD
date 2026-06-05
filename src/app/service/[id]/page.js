@@ -6,6 +6,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ProcedureGuide } from '@/components/StepByStepWizard';
 import DocumentChecklist from '@/components/DocumentChecklist';
+import PriorityChat from '@/components/PriorityChat';
 
 export default function ServiceDetail() {
   const params = useParams();
@@ -264,9 +265,9 @@ export default function ServiceDetail() {
                   <span className="text-slate-600 text-sm">{tt.fee}</span>
                   <span className="font-semibold text-slate-800">{service.fees === 0 ? tt.free : '৳' + service.fees}</span>
                 </div>
-                <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                  <span className="text-slate-600 text-sm">{tt.processingTime}</span>
-                  <span className="font-semibold text-slate-800">{service.processing_time}</span>
+                <div className="flex items-start justify-between pb-3 border-b border-gray-100 gap-2">
+                  <span className="text-slate-600 text-sm whitespace-nowrap">{tt.processingTime}</span>
+                  <span className="font-semibold text-slate-700 text-xs md:text-sm text-right leading-relaxed">{service.processing_time}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-600 text-sm">{tt.language}</span>
@@ -278,33 +279,25 @@ export default function ServiceDetail() {
               </div>
               {service.is_premium ? (
                 <>
-                  <button 
-                    onClick={() => window.location.href = '/premium'}
-                    className="w-full mt-4 md:mt-6 px-4 py-2.5 md:py-3 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition-colors text-sm md:text-base"
+                  <Link
+                    href={`/payment/${service._id}`}
+                    className="block w-full mt-4 md:mt-6 px-4 py-2.5 md:py-3 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition-colors text-sm md:text-base text-center"
                   >
                     💳 {tt.startAppPremium} (৳{service.fees})
-                  </button>
+                  </Link>
                   <p className="text-xs text-slate-500 mt-2 text-center">{tt.startAppDesc}</p>
                 </>
               ) : (
-                <button 
-                  onClick={() => alert('For this service, please visit the nearest government office with your documents. Use the "Offices" tab to find locations.')}
-                  className="w-full mt-4 md:mt-6 px-4 py-2.5 md:py-3 bg-blue-700 text-white font-medium rounded-lg hover:bg-blue-800 transition-colors text-sm md:text-base"
+                <Link
+                  href={`/payment/${service._id}`}
+                  className="block w-full mt-4 md:mt-6 px-4 py-2.5 md:py-3 bg-blue-700 text-white font-medium rounded-lg hover:bg-blue-800 transition-colors text-sm md:text-base text-center"
                 >
-                  {tt.startAppFree}
-                </button>
+                  💎 {tt.startAppFree}
+                </Link>
               )}
             </div>
 
-            <div className="bg-white rounded-xl md:rounded-2xl p-4 md:p-6 shadow-sm border border-gray-100">
-              <h3 className="font-semibold text-slate-800 mb-3 text-sm md:text-base">{tt.needHelp}</h3>
-              <div className="space-y-2">
-                <a href="tel:166001" className="flex items-center gap-2 p-2 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
-                  <span>📞</span>
-                  <span className="text-blue-700 text-sm font-medium">166001</span>
-                </a>
-              </div>
-            </div>
+            <PriorityChat service={service} lang={lang} />
           </div>
         </div>
       </div>

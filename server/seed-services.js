@@ -426,7 +426,7 @@ const services = [
     official_links: ['https://www.land.gov.bd', 'https://porimitee.gov.bd']
   },
   {
-    title_en: 'Marriage Certificate (All Religions)',
+    title_en: 'Marriage Certificate',
     title_bn: 'বিবাহনিবন্ধন (সব ধর্ম)',
     category: 'nid',
     description_en: 'Obtain a marriage certificate, register a new marriage, or get a duplicate if lost. Applicable for Muslim, Hindu, Christian, and Buddhist marriages under respective laws.',
